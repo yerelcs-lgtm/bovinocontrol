@@ -1,130 +1,203 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BovinoControl PRO</title>
-  <script src="https://tailwindcss.com"></script>
-  <script src="https://sheetjs.com"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BovinoControl PRO</title>
+<style>
+  *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+  body{margin:0;background:#f5f5f4;color:#1c1917}
+  header{background:#022c22;color:#fff;padding:12px 20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+  .nav{display:flex;gap:6px;flex-wrap:wrap}
+  .nav button{background:#064e3b;color:#a7f3d0;border:none;padding:8px 14px;border-radius:6px;font-weight:700;cursor:pointer}
+  .nav button.active{background:#f59e0b;color:#000}
+  .btn-amber{background:#f59e0b;color:#000;border:none;padding:8px 14px;border-radius:6px;font-weight:700;cursor:pointer}
+  .btn-dark{background:#1c1917;color:#fff;border:none;padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer}
+  .container{max-width:1200px;margin:20px auto;padding:0 16px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px}
+  .card{background:#fff;padding:16px;border-radius:10px;border:1px solid #e7e5e4;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .card h3{margin:0 0 6px;font-size:12px;color:#78716c;text-transform:uppercase}
+  .card p{margin:0;font-size:24px;font-weight:800;color:#065f46}
+  .grid2{display:grid;grid-template-columns:1fr 2fr;gap:20px}
+  @media(max-width:768px){.grid2{grid-template-columns:1fr}}
+  .item{padding:12px;border-bottom:1px solid #f5f5f4;cursor:pointer}
+  .item:hover,.item.sel{background:#ecfdf5}
+  .hidden{display:none}
+  input,select{padding:8px 12px;border:1px solid #d6d3d1;border-radius:6px;width:100%}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:10px;border-bottom:1px solid #e7e5e4;text-align:left}
+  .badge{padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700;background:#d1fae5;color:#065f46}
+  .badge-red{background:#fee2e2;color:#991b1b}
+</style>
 </head>
-<body class="bg-stone-100 text-stone-800 font-sans">
+<body>
+<header>
+  <div><strong>🐂 BovinoControl PRO</strong></div>
+  <div class="nav">
+    <button id="b-inv" class="active" onclick="ver('inv')">📋 Hato y Fichas</button>
+    <button id="b-aud" onclick="ver('aud')">📡 Corral RFID</button>
+    <button id="b-ins" onclick="ver('ins')">⛽ Insumos</button>
+    <button id="b-rep" onclick="ver('rep')">📊 Reportes</button>
+  </div>
+  <div>
+    <button class="btn-amber" onclick="nuevoAnimal()">+ Nuevo Animal</button>
+  </div>
+</header>
 
-  <header class="bg-emerald-950 text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
-      <div class="flex flex-wrap items-center gap-4">
-        <h1 class="text-lg sm:text-xl font-bold tracking-tight flex items-center gap-2">
-          🐂 BovinoControl <span class="text-[10px] bg-amber-500 text-stone-950 px-2 py-0.5 rounded font-extrabold">PRO</span>
-        </h1>
-        <nav class="flex flex-wrap bg-emerald-900/90 p-1 rounded-lg border border-emerald-800 gap-1">
-          <button id="tabBtnInventario" onclick="cambiarVista('inventario')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-amber-500 text-stone-950 transition">📋 Hato y Fichas</button>
-          <button id="tabBtnAuditoria" onclick="cambiarVista('auditoria')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold text-emerald-200 hover:text-white transition">📡 Corral RFID</button>
-          <button id="tabBtnInsumos" onclick="cambiarVista('insumos')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold text-emerald-200 hover:text-white transition">⛽ Insumos</button>
-          <button id="tabBtnReportes" onclick="cambiarVista('reportes')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold text-emerald-200 hover:text-white transition">📊 Reportes</button>
-        </nav>
-      </div>
-      <div class="flex gap-2">
-        <button onclick="descargarPlantilla()" class="bg-emerald-800 hover:bg-emerald-700 text-xs px-3 py-2 rounded-lg font-medium">📥 Plantilla Excel</button>
-        <label class="bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs px-3 py-2 rounded-lg font-bold cursor-pointer">
-          📤 Importar Excel
-          <input type="file" id="inputExcel" accept=".xlsx, .xls, .csv" class="hidden" onchange="procesarExcel(event)">
-        </label>
-      </div>
+<div class="container">
+  <!-- VISTA 1: HATO -->
+  <div id="v-inv">
+    <div class="stats">
+      <div class="card"><h3>Total Activos</h3><p id="s-tot">0</p></div>
+      <div class="card"><h3>Hembras</h3><p id="s-hem">0</p></div>
+      <div class="card"><h3>Machos</h3><p id="s-mac">0</p></div>
+      <div class="card"><h3>Peso Promedio</h3><p id="s-pes">0 kg</p></div>
     </div>
-  </header>
-
-  <main class="max-w-7xl mx-auto px-4 py-6">
-    <div id="alertaBox" class="hidden mb-6 p-4 rounded-lg border text-sm"></div>
-
-    <!-- VISTA 1: INVENTARIO -->
-    <div id="vistaInventario">
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-stone-200"><p class="text-xs text-stone-500 uppercase font-semibold">Total Activos</p><p id="statTotal" class="text-2xl font-bold text-emerald-800">0</p></div>
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-stone-200"><p class="text-xs text-stone-500 uppercase font-semibold">Hembras</p><p id="statHembras" class="text-2xl font-bold text-stone-800">0</p></div>
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-stone-200"><p class="text-xs text-stone-500 uppercase font-semibold">Machos</p><p id="statMachos" class="text-2xl font-bold text-stone-800">0</p></div>
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-stone-200"><p class="text-xs text-stone-500 uppercase font-semibold">Peso Promedio</p><p id="statPeso" class="text-2xl font-bold text-amber-600">0 kg</p></div>
+    <div class="grid2">
+      <div class="card">
+        <input type="text" id="buscar" onkeyup="pintarLista()" placeholder="Buscar caravana o potrero..." style="margin-bottom:10px">
+        <div id="lista"></div>
       </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="lg:col-span-1 bg-white rounded-xl shadow-sm border border-stone-200 flex flex-col h-[600px]">
-          <div class="p-4 border-b border-stone-200">
-            <div class="flex justify-between items-center mb-2">
-              <h2 class="font-bold text-stone-800">Inventario del Hato</h2>
-              <button onclick="nuevoAnimalModal()" class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded font-semibold">+ Alta Manual</button>
-            </div>
-            <input type="text" id="buscador" onkeyup="renderizarLista()" placeholder="Buscar caravana, chip, potrero..." class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg">
-          </div>
-          <div id="listaAnimales" class="overflow-y-auto flex-1 divide-y divide-stone-100"></div>
-        </div>
-        <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-stone-200 p-6 min-h-[600px]" id="panelFicha"></div>
-      </div>
+      <div class="card" id="ficha">Selecciona un animal</div>
     </div>
+  </div>
 
-    <!-- VISTA 2: CORRAL RFID -->
-    <div id="vistaAuditoria" class="hidden">
-      <div class="bg-white rounded-xl shadow-sm border border-stone-200 p-5 mb-6">
-        <div class="flex flex-wrap justify-between items-center gap-4 border-b border-stone-100 pb-4 mb-4">
-          <div>
-            <h2 class="text-lg font-bold text-stone-900">Auditoría en Manga (Bluetooth RFID)</h2>
-            <p class="text-xs text-stone-500">Dispara el bastón RFID o simula lecturas para detectar faltantes.</p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="simularLecturaBaston()" class="bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs px-3 py-2 rounded-lg font-semibold">🧪 Simular Bastón</button>
-            <button onclick="exportarReporteAuditoria()" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs px-3 py-2 rounded-lg font-bold">📊 Exportar Excel</button>
-            <button onclick="reiniciarSesionCorral()" class="bg-red-100 hover:bg-red-200 text-red-800 text-xs px-3 py-2 rounded-lg font-semibold">🔄 Reiniciar</button>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
-          <div>
-            <label class="block text-xs font-bold text-stone-600 uppercase mb-1">1. Potrero a Auditar</label>
-            <select id="filtroPotreroAuditoria" onchange="actualizarAuditoria()" class="w-full px-3 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm font-semibold"></select>
-          </div>
-          <div class="md:col-span-2">
-            <label class="block text-xs font-bold text-emerald-800 uppercase mb-1">2. Lector RFID / Caravana</label>
-            <form onsubmit="procesarLecturaInput(event)" class="flex gap-2">
-              <input type="text" id="inputBastonRFID" autocomplete="off" placeholder="Escribe caravana o dispara bastón y presiona Enter..." class="flex-1 px-4 py-2.5 bg-emerald-50 border-2 border-emerald-600 rounded-lg font-mono font-bold">
-              <button type="submit" class="bg-emerald-800 text-white px-5 py-2.5 rounded-lg font-bold text-sm">Registrar</button>
-            </form>
-          </div>
+  <!-- VISTA 2: CORRAL RFID -->
+  <div id="v-aud" class="hidden">
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+        <strong>Auditoría en Manga (Lectura RFID / Caravana)</strong>
+        <div>
+          <button class="btn-amber" onclick="simular()">🧪 Simular Bastón</button>
+          <button class="btn-dark" onclick="limpiarCorral()">🔄 Reiniciar Sesión</button>
         </div>
       </div>
-
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <div class="bg-white p-4 rounded-xl shadow-sm border"><p class="text-xs text-stone-500 uppercase font-semibold">Esperados</p><p id="audEsperados" class="text-2xl font-bold">0</p></div>
-        <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-emerald-600"><p class="text-xs text-emerald-700 uppercase font-bold">✅ Leídos</p><p id="audLeidos" class="text-2xl font-bold text-emerald-700">0</p></div>
-        <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-red-600"><p class="text-xs text-red-700 uppercase font-bold">🚨 Faltantes</p><p id="audFaltantes" class="text-2xl font-bold text-red-600">0</p></div>
-        <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-amber-500"><p class="text-xs text-amber-700 uppercase font-bold">⚠️ Ajenos</p><p id="audAjenos" class="text-2xl font-bold text-amber-600">0</p></div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white rounded-xl shadow-sm border p-4 h-[420px] flex flex-col">
-          <h3 class="font-bold text-emerald-950 text-sm uppercase border-b pb-2 mb-2">✅ Pasaron por Manga (<span id="badgeLeidos">0</span>)</h3>
-          <div id="listaAudLeidos" class="overflow-y-auto flex-1 divide-y"></div>
-        </div>
-        <div class="bg-white rounded-xl shadow-sm border p-4 h-[420px] flex flex-col">
-          <h3 class="font-bold text-red-950 text-sm uppercase border-b pb-2 mb-2">🚨 Animales Faltantes (<span id="badgeFaltantes">0</span>)</h3>
-          <div id="listaAudFaltantes" class="overflow-y-auto flex-1 divide-y"></div>
-        </div>
-      </div>
+      <form onsubmit="leerInput(event)" style="display:flex;gap:8px">
+        <input type="text" id="rfidInput" placeholder="Dispara el bastón RFID o escribe caravana y presiona Enter...">
+        <button type="submit" class="btn-amber">Registrar</button>
+      </form>
     </div>
-
-    <!-- VISTA 3: INSUMOS -->
-    <div id="vistaInsumos" class="hidden">
-      <div class="flex justify-between items-center mb-6">
-        <h2 class="text-xl font-bold">Nutrición, Medicamentos y Combustible</h2>
-        <button onclick="registrarMovimientoInsumo()" class="bg-emerald-800 text-white text-sm px-4 py-2.5 rounded-lg font-bold">+ Registrar Movimiento</button>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-        <div class="bg-white rounded-xl shadow-sm border p-5"><h3 class="font-bold text-amber-800 border-b pb-2 mb-3">🌾 Nutrición</h3><div id="stockNutricion" class="space-y-2 text-sm"></div></div>
-        <div class="bg-white rounded-xl shadow-sm border p-5"><h3 class="font-bold text-blue-800 border-b pb-2 mb-3">💊 Medicamentos</h3><div id="stockMedicamentos" class="space-y-2 text-sm"></div></div>
-        <div class="bg-white rounded-xl shadow-sm border p-5"><h3 class="font-bold text-red-800 border-b pb-2 mb-3">⛽ Combustible</h3><div id="stockCombustible" class="space-y-2 text-sm"></div></div>
-      </div>
-      <div class="bg-white rounded-xl shadow-sm border overflow-x-auto">
-        <table class="w-full text-left text-xs">
-          <thead class="bg-stone-100 uppercase border-b"><tr><th class="p-3">Fecha</th><th class="p-3">Categoría</th><th class="p-3">Producto</th><th class="p-3">Tipo</th><th class="p-3">Cantidad</th><th class="p-3">Detalle</th></tr></thead>
-          <tbody id="tablaMovimientosInsumos" class="divide-y"></tbody>
-        </table>
-      </div>
+    <div class="stats">
+      <div class="card"><h3>Esperados</h3><p id="a-esp">0</p></div>
+      <div class="card"><h3>✅ Leídos</h3><p id="a-lei">0</p></div>
+      <div class="card"><h3>🚨 Faltantes</h3><p id="a-fal" style="color:#dc2626">0</p></div>
     </div>
+    <div class="grid2">
+      <div class="card"><h3>✅ Pasaron por Manga</h3><div id="l-lei"></div></div>
+      <div class="card"><h3>🚨 Faltantes por Pasar</h3><div id="l-fal"></div></div>
+    </div>
+  </div>
 
-    <!-- VISTA 4: REPORTES -->
-    <div id="vistaReportes" class="hidden">
+  <!-- VISTA 3: INSUMOS -->
+  <div id="v-ins" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+        <strong>Control de Nutrición, Medicamentos y Combustible</strong>
+        <button class="btn-amber" onclick="nuevoInsumo()">+ Registrar Movimiento</button>
+      </div>
+      <table>
+        <thead><tr><th>Fecha</th><th>Categoría</th><th>Producto</th><th>Tipo</th><th>Cantidad</th><th>Detalle</th></tr></thead>
+        <tbody id="t-ins"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- VISTA 4: REPORTES -->
+  <div id="v-rep" class="hidden">
+    <div class="card">
+      <h3>Resumen por Potrero y Categoría</h3>
+      <div id="rep-body"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var db = JSON.parse(localStorage.getItem('bovino_ok')) || [
+  {id:'1',caravana:'1045',chip:'982000364728192',sexo:'Hembra',cat:'Vaca',raza:'Nelore',potrero:'Potrero Norte',pesos:[{f:'2026-04-15',p:445}],rep:[{f:'2026-06-15',d:'Preñada 45d'}],san:[{f:'2026-02-20',d:'Aftosa 5ml'}]},
+  {id:'2',caravana:'1046',chip:'982000364728193',sexo:'Hembra',cat:'Vaca',raza:'Nelore',potrero:'Potrero Norte',pesos:[{f:'2026-04-15',p:430}],rep:[],san:[]},
+  {id:'3',caravana:'1047',chip:'982000364728194',sexo:'Hembra',cat:'Vaquilla',raza:'Brahman',potrero:'Potrero Sur',pesos:[{f:'2026-04-15',p:340}],rep:[],san:[]}
+];
+var ins = JSON.parse(localStorage.getItem('ins_ok')) || [
+  {f:'2026-11-10',cat:'Nutrición',prod:'Sal Mineral 8%',tipo:'Entrada',cant:'1500 kg',det:'Compra mensual'},
+  {f:'2026-11-18',cat:'Combustible',prod:'Diésel Oíl',tipo:'Entrada',cant:'1000 L',det:'Tanque principal'}
+];
+var corral = [];
+var selId = db.id;
+
+function save(){
+  localStorage.setItem('bovino_ok',JSON.stringify(db));
+  localStorage.setItem('ins_ok',JSON.stringify(ins));
+  pintarTodo();
+}
+
+function ver(v){
+  ['inv','aud','ins','rep'].forEach(function(x){
+    document.getElementById('v-'+x).classList.add('hidden');
+    document.getElementById('b-'+x).classList.remove('active');
+  });
+  document.getElementById('v-'+v).classList.remove('hidden');
+  document.getElementById('b-'+v).classList.add('active');
+  pintarTodo();
+}
+
+function pintarTodo(){
+  document.getElementById('s-tot').innerText = db.length;
+  document.getElementById('s-hem').innerText = db.filter(function(a){return a.sexo==='Hembra'}).length;
+  document.getElementById('s-mac').innerText = db.filter(function(a){return a.sexo==='Macho'}).length;
+  var sum=0,c=0;
+  db.forEach(function(a){if(a.pesos.length){sum+=a.pesos[a.pesos.length-1].p;c++}});
+  document.getElementById('s-pes').innerText = c?Math.round(sum/c)+' kg':'0 kg';
+  pintarLista();
+  if(selId) verFicha(selId);
+  pintarAuditoria();
+  pintarInsumos();
+  pintarReportes();
+}
+
+function pintarLista(){
+  var q = document.getElementById('buscar').value.toLowerCase();
+  var h = '';
+  db.filter(function(a){return a.caravana.toLowerCase().indexOf(q)>-1||a.potrero.toLowerCase().indexOf(q)>-1}).forEach(function(a){
+    h += '<div class="item '+(a.id===selId?'sel':'')+'" onclick="verFicha(\''+a.id+'\')"><strong>#'+a.caravana+'</strong> <span class="badge">'+a.cat+'</span><br><small>RFID: '+a.chip+' • '+a.potrero+'</small></div>';
+  });
+  document.getElementById('lista').innerHTML = h;
+}
+
+function verFicha(id){
+  selId = id;
+  var a = db.find(function(x){return x.id===id});
+  if(!a) return;
+  var up = a.pesos.length ? a.pesos[a.pesos.length-1].p+' kg' : 'Sin peso';
+  document.getElementById('ficha').innerHTML =
+    '<div style="display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding-bottom:10px;margin-bottom:12px"><div><h2 style="margin:0">Caravana #'+a.caravana+'</h2><small>Chip: '+a.chip+' | '+a.raza+' | '+a.potrero+'</small></div><div><strong style="font-size:22px;color:#065f46">'+up+'</strong></div></div>'+
+    '<p><strong>⚖️ Pesajes:</strong> <button class="btn-dark" onclick="addEv(\''+a.id+'\',\'p\')">+ Peso</button><br>'+(a.pesos.map(function(x){return x.f+': '+x.p+' kg'}).join(' | ')||'Ninguno')+'</p>'+
+    '<p><strong>🧬 Reproducción:</strong> <button class="btn-dark" onclick="addEv(\''+a.id+'\',\'r\')">+ Evento</button><br>'+(a.rep.map(function(x){return x.f+': '+x.d}).join(' | ')||'Ninguno')+'</p>'+
+    '<p><strong>💉 Sanidad:</strong> <button class="btn-dark" onclick="addEv(\''+a.id+'\',\'s\')">+ Vacuna</button><br>'+(a.san.map(function(x){return x.f+': '+x.d}).join(' | ')||'Ninguno')+'</p>';
+}
+
+function addEv(id,t){
+  var a = db.find(function(x){return x.id===id});
+  var f = new Date().toISOString().slice(0,10);
+  if(t==='p'){var p=parseFloat(prompt('Peso kg:'));if(p)a.pesos.push({f:f,p:p})}
+  if(t==='r'){var d=prompt('Evento (IATF, Tacto, Parto):');if(d)a.rep.push({f:f,d:d})}
+  if(t==='s'){var s=prompt('Vacuna/Tratamiento:');if(s)a.san.push({f:f,d:s})}
+  save();
+}
+
+function nuevoAnimal(){
+  var c = prompt('Número de Caravana:');if(!c)return;
+  db.unshift({id:Date.now().toString(),caravana:c,chip:prompt('Chip RFID:')||'-',sexo:prompt('Sexo (Hembra/Macho):')||'Hembra',cat:'Vaca',raza:'Nelore',potrero:prompt('Potrero:')||'Potrero Norte',pesos:[],rep:[],san:[]});
+  selId = db.id;
+  save();
+}
+
+function leerInput(e){
+  e.preventDefault();
+  var v = document.getElementById('rfidInput').value.trim();
+  document.getElementById('rfidInput').value='';
+  if(v && corral.indexOf(v)===-1){corral.push(v);pintarAuditoria();}
+}
+
+function simular(){
+  var pend = db.filter(function(a){return corral.indexOf(a.chip)===-1 && corral.indexOf(a.caravana)===-1});
+  if(pend.length){corral.push(pend.chip);pintarAuditoria();}
