@@ -9,7 +9,6 @@
 </head>
 <body class="bg-stone-100 text-stone-800 font-sans">
 
-  <!-- Barra Superior -->
   <header class="bg-emerald-950 text-white shadow-md sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
       <div class="flex flex-wrap items-center gap-4">
@@ -19,9 +18,8 @@
           </h1>
         </div>
 
-        <!-- Navegación Principal -->
         <nav class="flex flex-wrap bg-emerald-900/90 p-1 rounded-lg border border-emerald-800 gap-1">
-          <button id="tabBtnInventario" onclick="cambiarVista('inventario')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-emerald-600 text-white transition">
+          <button id="tabBtnInventario" onclick="cambiarVista('inventario')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-amber-500 text-stone-950 transition">
             📋 Hato y Fichas
           </button>
           <button id="tabBtnAuditoria" onclick="cambiarVista('auditoria')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold text-emerald-200 hover:text-white transition">
@@ -49,13 +47,9 @@
   </header>
 
   <main class="max-w-7xl mx-auto px-4 py-6">
-    
-    <!-- Alertas Globales -->
     <div id="alertaBox" class="hidden mb-6 p-4 rounded-lg border text-sm"></div>
 
-    <!-- ===================================================================== -->
-    <!-- VISTA 1: INVENTARIO Y FICHA ANIMAL                                    -->
-    <!-- ===================================================================== -->
+    <!-- VISTA 1: INVENTARIO Y FICHA ANIMAL -->
     <div id="vistaInventario">
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         <div class="bg-white p-4 rounded-xl shadow-sm border border-stone-200">
@@ -77,7 +71,6 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Lista de Animales -->
         <div class="lg:col-span-1 bg-white rounded-xl shadow-sm border border-stone-200 flex flex-col h-[640px]">
           <div class="p-4 border-b border-stone-200">
             <div class="flex justify-between items-center mb-2">
@@ -92,7 +85,6 @@
           <div id="listaAnimales" class="overflow-y-auto flex-1 divide-y divide-stone-100"></div>
         </div>
 
-        <!-- Ficha Animal -->
         <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-stone-200 p-6 min-h-[640px]" id="panelFicha">
           <div class="h-full flex flex-col items-center justify-center text-stone-400 text-center">
             <p class="text-lg font-medium">Selecciona un animal del inventario</p>
@@ -102,15 +94,13 @@
       </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- VISTA 2: CORRAL Y AUDITORÍA BLUETOOTH RFID                            -->
-    <!-- ===================================================================== -->
+    <!-- VISTA 2: CORRAL Y AUDITORÍA RFID -->
     <div id="vistaAuditoria" class="hidden">
       <div class="bg-white rounded-xl shadow-sm border border-stone-200 p-5 mb-6">
         <div class="flex flex-wrap justify-between items-center gap-4 border-b border-stone-100 pb-4 mb-4">
           <div>
             <h2 class="text-lg font-bold text-stone-900">Sesión de Trabajo y Auditoría en Manga</h2>
-            <p class="text-xs text-stone-500">Conecta tu bastón lector RFID por Bluetooth (Modo HID) o ingresa caravanas manualmente.</p>
+            <p class="text-xs text-stone-500">Conecta tu bastón lector RFID por Bluetooth o ingresa caravanas manualmente.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button onclick="conectarWebBluetooth()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs px-3 py-2 rounded-lg font-semibold transition">
@@ -170,3 +160,12 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white rounded-xl shadow-sm border border-stone-200 flex flex-col h-[460px]">
+          <div class="p-4 border-b border-stone-200 bg-emerald-50/50 flex justify-between items-center">
+            <h3 class="font-bold text-emerald-950 text-sm uppercase">✅ Pasaron por Manga</h3>
+            <span id="badgeLeidos" class="text-xs bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded-full font-bold">0</span>
+          </div>
+          <div id="listaAudLeidos" class="overflow-y-auto flex-1 divide-y divide-stone-100 p-2"></div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-stone-200 flex flex-col h-[460px]">
+          <div class="p-4 border-b border-stone-200 bg-red-50/50 flex justify-between items-center">
