@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BovinoControl PRO - Gestión Ganadera Integral</title>
+  <script src="https://tailwindcss.com"></script>
+  <script src="https://sheetjs.com"></script>
+</head>
+<body class="bg-stone-100 text-stone-800 font-sans">
+
+  <!-- Barra Superior -->
+  <header class="bg-emerald-950 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
+      <div class="flex flex-wrap items-center gap-4">
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight flex items-center gap-2">
+            🐂 BovinoControl <span class="text-[10px] bg-amber-500 text-stone-950 px-2 py-0.5 rounded font-extrabold">PRO</span>
+          </h1>
+        </div>
+
+        <!-- Navegación Principal -->
+        <nav class="flex flex-wrap bg-emerald-900/90 p-1 rounded-lg border border-emerald-800 gap-1">
+          <button id="tabBtnInventario" onclick="cambiarVista('inventario')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold bg-emerald-600 text-white transition">
+            📋 Hato y Fichas
+          </button>
+          <button id="tabBtnAuditoria" onclick="cambiarVista('auditoria')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold text-emerald-200 hover:text-white transition">
+            📡 Corral RFID
+          </button>
+          <button id="tabBtnInsumos" onclick="cambiarVista('insumos')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold text-emerald-200 hover:text-white transition">
+            ⛽ Insumos y Almacén
+          </button>
+          <button id="tabBtnReportes" onclick="cambiarVista('reportes')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold text-emerald-200 hover:text-white transition">
+            📊 Reportes
+          </button>
+        </nav>
+      </div>
+
+      <div class="flex gap-2">
+        <button onclick="descargarPlantilla()" class="bg-emerald-800 hover:bg-emerald-700 text-xs px-3 py-2 rounded-lg font-medium transition">
+          📥 Plantilla Excel
+        </button>
+        <label class="bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs px-3 py-2 rounded-lg font-bold cursor-pointer transition">
+          📤 Importar Excel
+          <input type="file" id="inputExcel" accept=".xlsx, .xls, .csv" class="hidden" onchange="procesarExcel(event)">
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6">
+    
+    <!-- Alertas Globales -->
+    <div id="alertaBox" class="hidden mb-6 p-4 rounded-lg border text-sm"></div>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 1: INVENTARIO Y FICHA ANIMAL                                    -->
+    <!-- ===================================================================== -->
+    <div id="vistaInventario">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-stone-200">
+          <p class="text-xs text-stone-500 uppercase font-semibold">Total Activos</p>
+          <p id="statTotal" class="text-2xl font-bold text-emerald-800">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-stone-200">
+          <p class="text-xs text-stone-500 uppercase font-semibold">Hembras</p>
+          <p id="statHembras" class="text-2xl font-bold text-stone-800">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-stone-200">
+          <p class="text-xs text-stone-500 uppercase font-semibold">Machos</p>
+          <p id="statMachos" class="text-2xl font-bold text-stone-800">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-stone-200">
+          <p class="text-xs text-stone-500 uppercase font-semibold">Peso Promedio</p>
+          <p id="statPeso" class="text-2xl font-bold text-amber-600">0 kg</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Lista de Animales -->
+        <div class="lg:col-span-1 bg-white rounded-xl shadow-sm border border-stone-200 flex flex-col h-[640px]">
+          <div class="p-4 border-b border-stone-200">
+            <div class="flex justify-between items-center mb-2">
+              <h2 class="font-bold text-stone-800">Inventario del Hato</h2>
+              <button onclick="nuevoAnimalModal()" class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded font-semibold hover:bg-emerald-200">
+                + Alta Manual
+              </button>
+            </div>
+            <input type="text" id="buscador" onkeyup="renderizarLista()" placeholder="Buscar caravana, chip, potrero..." 
+              class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg focus:outline-none focus:border-emerald-600">
+          </div>
+          <div id="listaAnimales" class="overflow-y-auto flex-1 divide-y divide-stone-100"></div>
+        </div>
+
+        <!-- Ficha Animal -->
+        <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-stone-200 p-6 min-h-[640px]" id="panelFicha">
+          <div class="h-full flex flex-col items-center justify-center text-stone-400 text-center">
+            <p class="text-lg font-medium">Selecciona un animal del inventario</p>
+            <p class="text-sm">O importa un archivo Excel para visualizar su ficha completa</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 2: CORRAL Y AUDITORÍA BLUETOOTH RFID                            -->
+    <!-- ===================================================================== -->
+    <div id="vistaAuditoria" class="hidden">
+      <div class="bg-white rounded-xl shadow-sm border border-stone-200 p-5 mb-6">
+        <div class="flex flex-wrap justify-between items-center gap-4 border-b border-stone-100 pb-4 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-stone-900">Sesión de Trabajo y Auditoría en Manga</h2>
+            <p class="text-xs text-stone-500">Conecta tu bastón lector RFID por Bluetooth (Modo HID) o ingresa caravanas manualmente.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="conectarWebBluetooth()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs px-3 py-2 rounded-lg font-semibold transition">
+              🔵 Vincular Bastón BLE
+            </button>
+            <button onclick="simularLecturaBaston()" class="bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs px-3 py-2 rounded-lg font-semibold transition">
+              🧪 Simular Bastón
+            </button>
+            <button onclick="exportarReporteAuditoria()" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs px-3 py-2 rounded-lg font-bold transition">
+              📊 Exportar Auditoría Excel
+            </button>
+            <button onclick="reiniciarSesionCorral()" class="bg-red-100 hover:bg-red-200 text-red-800 text-xs px-3 py-2 rounded-lg font-semibold transition">
+              🔄 Nueva Sesión
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+          <div>
+            <label class="block text-xs font-bold text-stone-600 uppercase mb-1">1. Potrero / Lote a Auditar</label>
+            <select id="filtroPotreroAuditoria" onchange="actualizarAuditoria()" class="w-full px-3 py-2.5 bg-stone-50 border border-stone-300 rounded-lg text-sm font-semibold">
+              <option value="TODOS">Todos los potreros</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-emerald-800 uppercase mb-1">2. Receptor de Bastón RFID / Caravana</label>
+            <form onsubmit="procesarLecturaInput(event)" class="flex gap-2">
+              <input type="text" id="inputBastonRFID" autocomplete="off" placeholder="Dispara el bastón RFID o escribe el # de caravana y presiona Enter..." 
+                class="flex-1 px-4 py-2.5 bg-emerald-50/60 border-2 border-emerald-600 rounded-lg text-base font-mono font-bold text-stone-900 focus:outline-none">
+              <button type="submit" class="bg-emerald-800 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-lg font-bold text-sm">
+                Registrar
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-stone-200">
+          <p class="text-xs text-stone-500 uppercase font-semibold">Esperados en Lote</p>
+          <p id="audEsperados" class="text-2xl font-bold text-stone-800">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-emerald-600">
+          <p class="text-xs text-emerald-700 uppercase font-bold">✅ Trabajados / Leídos</p>
+          <p id="audLeidos" class="text-2xl font-bold text-emerald-700">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-red-600">
+          <p class="text-xs text-red-700 uppercase font-bold">🚨 Faltantes por Pasar</p>
+          <p id="audFaltantes" class="text-2xl font-bold text-red-600">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-amber-500">
+          <p class="text-xs text-amber-700 uppercase font-bold">⚠️ Ajenos / Nuevos</p>
+          <p id="audAjenos" class="text-2xl font-bold text-amber-600">0</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl shadow-sm border border-stone-200 flex flex-col h-[460px]">
